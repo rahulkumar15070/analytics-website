@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analytics-webapp
+  labels:
+    app: analytics-webapp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: analytics-webapp
+  template:
+    metadata:
+      labels:
+        app: analytics-webapp
+    spec:
+      containers:
+        - name: analytics-webapp
+          image: rahulkumar15070/analytics-webapp:e7b6c76
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
