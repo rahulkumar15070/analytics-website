@@ -1,0 +1,30 @@
+version: 0.2
+
+env:
+  parameter-store:
+    DOCKERHUB_USERNAME: "/analytics/dockerhub/username"
+    DOCKERHUB_TOKEN: "/analytics/dockerhub/token"
+
+phases:
+  pre_build:
+    commands:
+      - echo Logging in to Docker Hub
+      - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+      - export IMAGE_REPO="$DOCKERHUB_USERNAME/analytics-webapp"
+      - export IMAGE_TAG=$(echo "$CODEBUILD_RESOLVED_SOURCE_VERSION" | cut -c 1-7)
+      - echo Image tag is "$IMAGE_TAG"
+
+  build:
+    commands:
+      - echo Docker image build started
+      - docker build -t "$IMAGE_REPO:$IMAGE_TAG" .
+      - docker tag "$IMAGE_REPO:$IMAGE_TAG" "$IMAGE_REPO:latest"
+
+  post_build:
+    commands:
+      - test "$CODEBUILD_BUILD_SUCCEEDING" = "1" || exit 1
+      - echo Pushing Docker images to Docker Hub
+      - docker push "$IMAGE_REPO:$IMAGE_TAG"
+      - docker push "$IMAGE_REPO:latest"
+      - docker logout
+      - echo Docker image build and push completed successfully
